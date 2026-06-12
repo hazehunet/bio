@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology Exam Trainer — Ch 7–10</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2230; --panel2:#222d3d; --ink:#e8edf4; --mut:#9fb0c3;
+    --acc:#4cc9a4; --acc2:#5aa9ff; --warn:#ffb454; --bad:#ff6b6b; --good:#4cc9a4;
+    --line:#2c3a4d; --chip:#26405b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55}
+  header{padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#15202e,#0f1419);position:sticky;top:0;z-index:10}
+  h1{margin:0;font-size:20px;letter-spacing:.3px}
+  .sub{color:var(--mut);font-size:13px;margin-top:3px}
+  .wrap{max-width:920px;margin:0 auto;padding:18px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{border-color:var(--acc2)}
+  .tab.active{background:var(--acc);color:#06251c;border-color:var(--acc);font-weight:600}
+  .modebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+  .mode{background:var(--panel2);border:1px solid var(--line);color:var(--mut);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:13px}
+  .mode.active{color:var(--ink);border-color:var(--acc2);background:#1d2c40}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px;margin-bottom:10px}
+  .pill{background:var(--chip);color:#bfe0ff;padding:2px 9px;border-radius:999px;font-size:11px}
+  .pill.easy{background:#1f3a2c;color:#8ef0c4}
+  .pill.med{background:#3a341f;color:#ffd98a}
+  .pill.hard{background:#3a1f24;color:#ff9ba3}
+  .qtext{font-size:16px;margin:4px 0 14px;font-weight:500}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:11px 14px;border-radius:9px;margin:8px 0;cursor:pointer;font-size:14px;transition:.12s}
+  .opt:hover{border-color:var(--acc2)}
+  .opt.correct{background:#163a2c;border-color:var(--good);color:#bff5dc}
+  .opt.wrong{background:#3a1c20;border-color:var(--bad);color:#ffc4c4}
+  .opt.dim{opacity:.55}
+  .opt .lab{display:inline-block;width:22px;font-weight:700;color:var(--mut)}
+  .explain{margin-top:12px;padding:12px 14px;background:#13202e;border-left:3px solid var(--acc2);border-radius:6px;font-size:13.5px;color:#cfe0f0;display:none}
+  .explain.show{display:block}
+  .btn{background:var(--acc);color:#06251c;border:none;padding:10px 18px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--acc2)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  .scorebar{position:sticky;bottom:0;background:linear-gradient(0deg,#0f1419,#0f1419ee,transparent);padding:14px 0 4px;margin-top:8px}
+  .scorebox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .scorebox b{font-size:18px}
+  .reveal{margin-top:10px}
+  textarea{width:100%;min-height:70px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+  .model{margin-top:10px;padding:12px 14px;background:#13202e;border-left:3px solid var(--acc);border-radius:6px;font-size:14px;display:none}
+  .model.show{display:block}
+  .notes h3{color:var(--acc);margin:18px 0 6px;font-size:16px}
+  .notes h4{color:var(--acc2);margin:14px 0 4px;font-size:14px}
+  .notes ul{margin:6px 0 6px 2px;padding-left:18px}
+  .notes li{margin:4px 0;font-size:14px}
+  .notes p{font-size:14px}
+  .kbd{background:#13202e;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;color:#bfe0ff}
+  .vocabrow{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer}
+  .vterm{font-weight:700;color:var(--acc);font-size:15px}
+  .vdef{font-size:14px;color:var(--ink);margin-top:4px}
+  .vdef.hidden{filter:blur(5px);user-select:none}
+  .hint{color:var(--mut);font-size:12px}
+  .progress{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:6px 0 0}
+  .progress>i{display:block;height:100%;background:var(--acc);width:0}
+  .count-input{width:60px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:6px;font-size:13px}
+  .tiny{font-size:12px;color:var(--mut)}
+  a{color:var(--acc2)}
+  @media print{body{background:#fff;color:#000}.tabs,.modebar,.scorebar,.btn,.tab{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 Biology Exam Trainer</h1>
+  <div class="sub">Chapters 7–10 · Inside the Cell · Energy &amp; Enzymes · Cellular Respiration · Photosynthesis · <span id="bankcount"></span></div>
+</header>
+<div class="wrap">
+  <div class="tabs" id="chapterTabs"></div>
+  <div class="modebar" id="modeBar"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+/* ============================ QUESTION BANK ============================ */
+const DATA = {
+ chapters: [
+ /* ===================== CHAPTER 7 ===================== */
+ {
+  id:7, title:"Ch 7 · Inside the Cell",
+  mcq:[
+   {q:"Which feature defines a eukaryotic cell versus a prokaryotic cell?",d:"easy",
+    o:["A membrane-bound nucleus","The presence of ribosomes","A plasma membrane","The presence of DNA"],a:0,
+    e:"Eukaryotes have a membrane-bound nucleus; prokaryotes keep their DNA in a nucleoid region with no surrounding membrane. Ribosomes, a plasma membrane, and DNA are found in both."},
+   {q:"The three domains of life based on phylogeny are:",d:"easy",
+    o:["Bacteria, Archaea, Eukarya","Plants, Animals, Fungi","Prokarya, Eukarya, Protista","Bacteria, Protista, Eukarya"],a:0,
+    e:"Phylogeny divides life into Bacteria (prokaryotic), Archaea (prokaryotic), and Eukarya (eukaryotic)."},
+   {q:"A prokaryotic chromosome is best described as:",d:"med",
+    o:["A single, circular molecule of DNA and protein in the nucleoid","Multiple linear chromosomes inside a nucleus","A plasmid bound to ribosomes","Loose RNA in the cytosol"],a:0,
+    e:"Prokaryotes typically have one circular chromosome (DNA + protein), supercoiled to fit, located in the nucleoid. Small extra circular DNA molecules are plasmids."},
+   {q:"Which structure is NOT considered an organelle because it lacks a membrane?",d:"med",
+    o:["Ribosome","Lysosome","Mitochondrion","Golgi apparatus"],a:0,
+    e:"Ribosomes are macromolecular machines made of rRNA and protein but have no membrane, so they are not classified as organelles."},
+   {q:"The nucleolus is the site of:",d:"med",
+    o:["Ribosomal RNA synthesis and ribosome subunit assembly","DNA replication","Lipid synthesis","ATP production"],a:0,
+    e:"The nucleolus is a distinct region of the nucleus where rRNA is made and ribosome subunits are assembled."},
+   {q:"Rough endoplasmic reticulum is distinguished from smooth ER by:",d:"easy",
+    o:["Ribosomes studding its surface","A double membrane","Containing chlorophyll","Storing calcium only"],a:0,
+    e:"Rough ER is studded with ribosomes and synthesizes proteins destined for secretion, the membrane, or other organelles. Smooth ER lacks ribosomes and handles lipid metabolism."},
+   {q:"Which is a primary function of the smooth endoplasmic reticulum?",d:"med",
+    o:["Synthesizing lipids and detoxifying poisons","Manufacturing rRNA","Packaging proteins for export","Producing ATP"],a:0,
+    e:"Smooth ER contains enzymes for lipid synthesis and breaking down toxins, and serves as a Ca²⁺ reservoir. It has no ribosomes."},
+   {q:"The cis face of the Golgi apparatus:",d:"med",
+    o:["Receives products from the rough ER","Ships products to the cell surface","Faces the plasma membrane","Synthesizes new proteins"],a:0,
+    e:"The cis ('this side') face is nearest the nucleus/ER and receives material; the trans ('across') face ships processed products out toward the plasma membrane."},
+   {q:"Lysosomal enzymes (acid hydrolases) work best at:",d:"med",
+    o:["pH 5.0, maintained by proton pumps","pH 7.4, like the cytosol","pH 9.0, an alkaline interior","Any pH equally"],a:0,
+    e:"Lysosomes are acidic (≈pH 5). Proton pumps in the membrane pump H⁺ inward to keep the interior low so the ~40 acid hydrolases function."},
+   {q:"Lysosomes are found primarily in:",d:"easy",
+    o:["Animal cells","Bacterial cells","Plant cells only","Archaeal cells"],a:0,
+    e:"Lysosomes are the recycling centers of animal cells. Plants and fungi use vacuoles for many comparable digestive/storage roles."},
+   {q:"The endomembrane system consists of which group?",d:"med",
+    o:["ER, Golgi apparatus, and lysosomes","Mitochondria, chloroplasts, ribosomes","Nucleus, nucleolus, cytoskeleton","Cell wall, plasma membrane, flagella"],a:0,
+    e:"The endomembrane system (ER → Golgi → lysosomes, plus vesicles) produces, processes, and transports proteins and lipids."},
+   {q:"Which organelle contains catalase to detoxify hydrogen peroxide?",d:"med",
+    o:["Peroxisome","Ribosome","Golgi apparatus","Nucleolus"],a:0,
+    e:"Peroxisomes are centers of redox reactions. Oxidation often makes H₂O₂, which the enzyme catalase converts to water and oxygen."},
+   {q:"The folded inner membrane of a mitochondrion forms structures called:",d:"easy",
+    o:["Cristae","Thylakoids","Cisternae","Grana"],a:0,
+    e:"The mitochondrial inner membrane folds into cristae; the fluid enclosed by the inner membrane is the matrix. (Thylakoids/grana are in chloroplasts; cisternae are Golgi sacs.)"},
+   {q:"In a chloroplast, stacks of flattened sacs are called:",d:"med",
+    o:["Grana (stacks of thylakoids)","Cristae","Cisternae","Nucleoids"],a:0,
+    e:"Thylakoids are flattened membrane sacs; stacks of thylakoids are grana; the surrounding fluid is the stroma."},
+   {q:"Which observation is evidence for the endosymbiosis theory?",d:"hard",
+    o:["Mitochondria and chloroplasts have their own DNA and ribosomes and divide independently","They are bounded by a single membrane","They are found only in prokaryotes","They contain no nucleic acids"],a:0,
+    e:"Endosymbiosis proposes these organelles descend from engulfed bacteria. Evidence: their own circular DNA, their own small ribosomes, and independent growth/division."},
+   {q:"A large surface-area-to-volume ratio is a benefit of compartmentalization because it:",d:"hard",
+    o:["Separates incompatible reactions and increases reaction efficiency","Slows all diffusion","Eliminates the need for a plasma membrane","Prevents protein synthesis"],a:0,
+    e:"Organelles break a large cell volume into compartments, separating incompatible chemistry and concentrating reactants to raise efficiency."},
+   {q:"Proteins are targeted into the nucleus by a:",d:"hard",
+    o:["Nuclear localization signal (NLS)","ER signal sequence","Glycolipid tag","Phosphate cap"],a:0,
+    e:"A ~17-amino-acid nuclear localization signal acts as a 'zip code' marking a protein for transport through the nuclear pore complex."},
+   {q:"According to the signal hypothesis, proteins bound for the endomembrane system:",d:"hard",
+    o:["Begin on free ribosomes, then an ER signal sequence directs them to the rough ER","Are made entirely in the Golgi","Never use ribosomes","Are synthesized inside lysosomes"],a:0,
+    e:"All proteins start on free ribosomes; a ~20-amino-acid ER signal sequence binds a signal recognition particle (SRP), docking the ribosome on the RER so the protein is fed into the lumen."},
+   {q:"Flagella in prokaryotes function to:",d:"easy",
+    o:["Rotate and propel the cell","Synthesize proteins","Anchor DNA","Digest food"],a:0,
+    e:"Flagella are long filaments that rotate to move the cell. Fimbriae are short needlelike projections used for attachment."},
+   {q:"The cytoskeleton does all of the following EXCEPT:",d:"med",
+    o:["Synthesize ATP","Give the cell shape","Aid cell movement","Transport materials within the cell"],a:0,
+    e:"The cytoskeleton (protein fibers) provides shape/stability, aids movement, transports cargo, and organizes organelles — but it does not make ATP (that's the mitochondria)."},
+   {q:"Vacuoles in plant and fungal cells most commonly function to:",d:"med",
+    o:["Store water and ions to maintain cell volume","Produce ribosomes","Carry out photosynthesis","Replicate DNA"],a:0,
+    e:"Most vacuoles store water and ions for turgor/volume; specialized ones hold pigments, proteins (seeds), or noxious defensive compounds."},
+   {q:"The signal recognition particle (SRP) binds to the:",d:"hard",
+    o:["ER signal sequence of a growing polypeptide","Nuclear pore complex","mitochondrial matrix","Golgi trans face"],a:0,
+    e:"The SRP recognizes the ER signal sequence, halts translation briefly, and brings the ribosome to a receptor on the RER membrane; synthesis then continues into the lumen."},
+   {q:"Which best describes the plasma membrane?",d:"easy",
+    o:["A phospholipid bilayer with embedded/attached proteins, selectively permeable","A rigid wall of cellulose","A single layer of protein","A sheet of pure DNA"],a:0,
+    e:"The plasma membrane is a phospholipid bilayer with proteins that span or attach to it, forming a selectively permeable barrier that defines the cell's interior."},
+   {q:"A pulse–chase experiment is used to:",d:"hard",
+    o:["Track the movement of labeled proteins through the cell over time","Measure pH inside lysosomes","Count chromosomes","Detect ATP yield"],a:0,
+    e:"In a pulse–chase, a brief 'pulse' of labeled precursor is followed by a 'chase' of unlabeled precursor; following the label reveals the path proteins take through the endomembrane system."}
+  ],
+  short:[
+   {q:"List the three key differences between eukaryotic and prokaryotic cells.",
+    a:"(1) Eukaryotic cells are generally much larger (~10× the diameter, ~1000× the volume). (2) Prokaryotic chromosomes sit in a nucleoid region, whereas eukaryotic chromosomes are enclosed in a membrane-bound nucleus. (3) Eukaryotic cytoplasm is compartmentalized into many distinct membrane-bound organelles."},
+   {q:"Trace the path of a secreted protein (acid hydrolase) through the endomembrane system.",
+    a:"Synthesized on ribosomes of the rough ER → folded/processed in the RER lumen → packaged into vesicles → sent to the cis face of the Golgi → modified/sorted across the Golgi → shipped from the trans face in vesicles to its destination (e.g., a lysosome) or secreted from the cell."},
+   {q:"State the endosymbiosis theory and two pieces of evidence supporting it.",
+    a:"Mitochondria and chloroplasts arose from free-living bacteria that were engulfed by a host cell, evolving into a mutually beneficial relationship. Evidence: (1) they contain their own circular DNA; (2) they make their own small (bacteria-like) ribosomes; (3) they grow and divide independently of cell division."},
+   {q:"Compare the structure and function of rough ER and smooth ER.",
+    a:"Rough ER is studded with ribosomes and synthesizes proteins to be secreted, inserted into the membrane, or shipped to other organelles; proteins fold in its lumen. Smooth ER lacks ribosomes, synthesizes and breaks down lipids/toxins, and stores Ca²⁺."},
+   {q:"Explain how the structure of a mitochondrion suits its function.",
+    a:"It has two membranes; the inner membrane folds into cristae that greatly increase surface area for the electron transport chain and ATP synthase. The matrix inside houses citric acid cycle enzymes. Its own mtDNA and ribosomes let it make some of its own proteins — all supporting ATP production."},
+   {q:"Why is a high surface-area-to-volume ratio important, and how do organelles help large cells?",
+    a:"Diffusion across a large cell is slow, so a high surface-to-volume ratio speeds material exchange. Organelles divide the large volume into compartments, separating incompatible reactions and concentrating reactants to make reactions efficient."}
+  ],
+  problems:[
+   {q:"A scientist finds a cell with a circular chromosome in a nucleoid, ribosomes, a cell wall, and flagella, but no nucleus or membrane-bound organelles. Classify the cell and justify.",
+    a:"It is a prokaryote (Bacteria or Archaea). Justification: a circular chromosome in a nucleoid (not enclosed in a nucleus) and the absence of membrane-bound organelles are defining prokaryotic features; ribosomes, a cell wall, and flagella occur in prokaryotes too."},
+   {q:"If a drug destroys a cell's lysosomes, predict two consequences for the cell.",
+    a:"Macromolecules and worn-out components could not be digested/recycled, so waste and damaged organelles accumulate; monomers normally exported to the cytosol for reuse would be unavailable. The cell could become congested and eventually dysfunctional."},
+   {q:"A mutation removes the ER signal sequence from a protein normally secreted by the cell. Where will the protein end up, and why?",
+    a:"Without the ER signal sequence, the SRP cannot dock the ribosome on the rough ER, so the protein finishes synthesis on free ribosomes and remains in the cytosol instead of entering the endomembrane system for secretion."},
+   {q:"You label newly made proteins and find the label moves ER → Golgi → plasma membrane over 60 minutes. What experimental technique is this, and what does it demonstrate?",
+    a:"This is a pulse–chase experiment. It demonstrates the directional route proteins take through the endomembrane system, confirming the ER→Golgi→destination pathway."}
+  ],
+  notes:`
+   <h3>Big picture</h3>
+   <ul>
+    <li>All cells have <b>proteins</b> (do most work), <b>nucleic acids</b> (store/transmit info), <b>carbohydrates</b> (energy, support, identity), and a <b>plasma membrane</b> (selectively permeable barrier).</li>
+    <li><b>Morphology</b> splits cells into <b>eukaryotes</b> (membrane-bound nucleus) and <b>prokaryotes</b> (no nucleus). <b>Phylogeny</b> gives three domains: <b>Bacteria, Archaea, Eukarya</b>.</li>
+   </ul>
+   <h3>Prokaryotic structures</h3>
+   <ul>
+    <li>Single <b>circular chromosome</b> (DNA+protein) in the <b>nucleoid</b>; extra small circles = <b>plasmids</b>.</li>
+    <li><b>Ribosomes</b> (rRNA + protein) make proteins. <b>Cytoskeleton</b> aids division and shape.</li>
+    <li><b>Plasma membrane</b> = phospholipid bilayer + proteins. <b>Cell wall</b> = protective exoskeleton. <b>Flagella</b> (rotate → move), <b>fimbriae</b> (attach).</li>
+   </ul>
+   <h3>Eukaryotic organelles</h3>
+   <ul>
+    <li><b>Nucleus</b>: double-membrane <b>nuclear envelope</b> with <b>nuclear pore complexes</b>; <b>nucleolus</b> makes rRNA/assembles ribosome subunits. <b>NLS</b> = nuclear 'zip code'.</li>
+    <li><b>Rough ER</b>: ribosome-studded; makes secreted/membrane/organelle proteins. <b>Smooth ER</b>: lipids, detox, Ca²⁺ store.</li>
+    <li><b>Golgi</b>: stacked <b>cisternae</b>; <b>cis</b> receives from ER, <b>trans</b> ships out. Processes/sorts proteins.</li>
+    <li><b>Lysosomes</b> (animal): ~40 <b>acid hydrolases</b>, pH ~5 via proton pumps; digestion/recycling.</li>
+    <li><b>Endomembrane system</b> = ER + Golgi + lysosomes (+vesicles).</li>
+    <li><b>Vacuoles</b> (plant/fungi): store water/ions, pigments, defense compounds. <b>Peroxisomes</b>: redox; <b>catalase</b> destroys H₂O₂; <b>glyoxysomes</b> in plants oxidize fats.</li>
+    <li><b>Mitochondria</b>: two membranes, inner folds = <b>cristae</b>, fluid = <b>matrix</b>; own mtDNA/ribosomes; make ATP.</li>
+    <li><b>Chloroplasts</b>: <b>thylakoids</b> stacked into <b>grana</b>, surrounded by <b>stroma</b>; own DNA/ribosomes; photosynthesis.</li>
+    <li><b>Endosymbiosis theory</b>: mitochondria + chloroplasts from engulfed bacteria (own DNA, own ribosomes, divide independently).</li>
+   </ul>
+   <h3>Protein targeting</h3>
+   <ul>
+    <li><b>Signal hypothesis</b>: all proteins start on free ribosomes; an <b>ER signal sequence</b> (~20 aa) binds the <b>SRP</b>, docking the ribosome on the RER → protein enters the lumen.</li>
+    <li><b>Pulse–chase</b> experiments track labeled proteins moving ER → Golgi → destination.</li>
+   </ul>`,
+  vocab:[
+   ["Eukaryote","Cell with a membrane-bound nucleus and organelles."],
+   ["Prokaryote","Cell lacking a membrane-bound nucleus; DNA in a nucleoid."],
+   ["Nucleoid","Region of a prokaryote where the circular chromosome sits."],
+   ["Plasmid","Small circular DNA molecule separate from the main chromosome."],
+   ["Organelle","Membrane-bound compartment performing a specialized task."],
+   ["Ribosome","rRNA + protein machine that synthesizes proteins; not membrane-bound."],
+   ["Nucleolus","Nuclear region where rRNA is made and ribosome subunits assemble."],
+   ["Nuclear envelope","Double membrane around the nucleus, studded with pore complexes."],
+   ["Nuclear localization signal (NLS)","~17-aa 'zip code' marking proteins for nuclear import."],
+   ["Rough ER","Ribosome-studded ER; makes secreted/membrane/organelle proteins."],
+   ["Smooth ER","ER without ribosomes; lipid synthesis, detox, Ca²⁺ storage."],
+   ["Golgi apparatus","Stacked cisternae that process, sort, and ship proteins (cis→trans)."],
+   ["Lysosome","Acidic (pH ~5) animal-cell organelle full of acid hydrolases for digestion."],
+   ["Endomembrane system","ER + Golgi + lysosomes (+vesicles) that make/process/transport proteins & lipids."],
+   ["Peroxisome","Redox organelle; catalase detoxifies H₂O₂."],
+   ["Mitochondrion","ATP-producing organelle with cristae and a matrix; has its own DNA."],
+   ["Chloroplast","Photosynthetic organelle with thylakoids, grana, and stroma."],
+   ["Cristae","Folds of the mitochondrial inner membrane."],
+   ["Thylakoid / Grana / Stroma","Flattened sacs / stacks of thylakoids / surrounding fluid in chloroplasts."],
+   ["Endosymbiosis theory","Mitochondria & chloroplasts evolved from engulfed bacteria."],
+   ["Signal hypothesis","ER signal sequence + SRP direct proteins into the rough ER."],
+   ["Cytoskeleton","Protein fibers giving shape, movement, and internal transport."]
+  ]
+ },
+ /* ===================== CHAPTER 8 ===================== */
+ {
+  id:8, title:"Ch 8 · Energy & Enzymes",
+  mcq:[
+   {q:"Energy stored in chemical bonds is a form of:",d:"easy",
+    o:["Potential energy","Kinetic energy","Thermal energy","Entropy"],a:0,
+    e:"Chemical energy is potential energy stored in the position/configuration of bonded electrons. Energy of motion (including thermal) is kinetic."},
+   {q:"In an exothermic reaction:",d:"med",
+    o:["ΔH < 0 and products have less potential energy than reactants","ΔH > 0 and heat is absorbed","Entropy must decrease","ΔG is always positive"],a:0,
+    e:"Exothermic reactions release heat (ΔH < 0); products store less potential energy than reactants. Endothermic reactions absorb heat (ΔH > 0)."},
+   {q:"The second law of thermodynamics states that:",d:"med",
+    o:["The total entropy of a system always increases","Energy is created during reactions","Enthalpy is constant","All reactions are spontaneous"],a:0,
+    e:"Total entropy (disorder, S) always increases. The first law says energy is conserved (neither created nor destroyed)."},
+   {q:"The Gibbs free-energy equation is:",d:"med",
+    o:["ΔG = ΔH − TΔS","ΔG = ΔH + TΔS","ΔG = TΔS − ΔH","ΔH = ΔG − TΔS"],a:0,
+    e:"ΔG = ΔH − TΔS, where ΔH is enthalpy change, ΔS is entropy change, and T is temperature in kelvin."},
+   {q:"A reaction with ΔG < 0 is:",d:"easy",
+    o:["Spontaneous and exergonic","Nonspontaneous and endergonic","At equilibrium","Always exothermic only"],a:0,
+    e:"ΔG < 0 → spontaneous (exergonic). ΔG > 0 → nonspontaneous (endergonic). ΔG = 0 → equilibrium."},
+   {q:"A nonspontaneous reaction (ΔG > 0) is described as:",d:"easy",
+    o:["Endergonic","Exergonic","Spontaneous","Catabolic"],a:0,
+    e:"Reactions that require an input of energy (ΔG > 0) are endergonic; energy-releasing ones (ΔG < 0) are exergonic."},
+   {q:"In a redox reaction, oxidation is:",d:"med",
+    o:["Loss of electron(s)","Gain of electron(s)","Gain of a phosphate","Loss of water"],a:0,
+    e:"OIL RIG: Oxidation Is Loss of electrons, Reduction Is Gain. Oxidation and reduction always occur together."},
+   {q:"When NAD⁺ accepts two electrons and a proton it becomes:",d:"med",
+    o:["NADH","FADH₂","ATP","ADP"],a:0,
+    e:"NAD⁺ + 2e⁻ + H⁺ → NADH (an electron carrier). FAD accepts 2e⁻ + 2H⁺ to form FADH₂."},
+   {q:"ATP releases energy mainly because:",d:"med",
+    o:["Its clustered negative phosphate charges repel, raising potential energy","It contains chlorophyll","It is a protein catalyst","It absorbs light"],a:0,
+    e:"ATP's three phosphate groups carry clustered negative charges that repel one another, raising the potential energy stored in those bonds."},
+   {q:"Hydrolysis of ATP to ADP + Pᵢ releases about:",d:"med",
+    o:["7.3 kcal per mole","73 kcal per mole","0.73 kcal per mole","100 kcal per mole"],a:0,
+    e:"Breaking the bond to the outermost phosphate is highly exergonic, releasing ≈7.3 kcal/mol and forming ADP + inorganic phosphate (Pᵢ)."},
+   {q:"Adding a phosphate group to a molecule is called:",d:"easy",
+    o:["Phosphorylation","Hydrolysis","Oxidation","Reduction"],a:0,
+    e:"Phosphorylation transfers a phosphate (often from ATP) to a substrate, usually changing its shape; it couples exergonic ATP hydrolysis to endergonic reactions."},
+   {q:"Enzymes speed reactions by:",d:"med",
+    o:["Lowering the activation energy (Eₐ)","Raising the activation energy","Increasing ΔG","Adding heat to reactants"],a:0,
+    e:"Enzymes stabilize the transition state, lowering the activation energy so more reactant molecules can react. They do not change ΔG of the overall reaction."},
+   {q:"The specific region of an enzyme where substrates bind is the:",d:"easy",
+    o:["Active site","Allosteric site","Transition state","Prosthetic group"],a:0,
+    e:"Substrates bind the active site, where they are oriented and their bonds strained toward the transition state."},
+   {q:"'Induced fit' refers to:",d:"med",
+    o:["A conformational change in the enzyme when substrate binds","Substrate permanently bonding to the enzyme","An enzyme being consumed in the reaction","The substrate changing the cell's pH"],a:0,
+    e:"Many enzymes change shape on binding substrate (induced fit), reorienting and gripping substrates more tightly in the active site."},
+   {q:"The unstable, high-energy condition reactants must reach to react is the:",d:"med",
+    o:["Transition state","Equilibrium state","Ground state","Resting state"],a:0,
+    e:"Activation energy (Eₐ) is needed to strain substrate bonds to the transition state; enzymes lower Eₐ by stabilizing that state."},
+   {q:"'Saturation kinetics' means reaction rate levels off because:",d:"hard",
+    o:["All enzyme active sites are occupied/working at maximum","Substrate has run out","Temperature has dropped","The enzyme is consumed"],a:0,
+    e:"At high substrate concentration every active site is busy; adding more substrate can't speed things up, so the rate plateaus at Vmax."},
+   {q:"Which pair is correctly matched?",d:"hard",
+    o:["Coenzyme — organic molecule like NADH that interacts with enzymes","Cofactor — organic vitamin permanently bound","Prosthetic group — inorganic ion that floats free","Substrate — the enzyme itself"],a:0,
+    e:"Cofactors are inorganic ions (Zn²⁺, Mg²⁺, Fe²⁺); coenzymes are organic (NADH, FADH₂); prosthetic groups are non-amino-acid groups permanently attached to a protein."},
+   {q:"Competitive inhibition occurs when an inhibitor:",d:"med",
+    o:["Competes with substrate for the active site","Binds far from the active site to change enzyme shape","Permanently cleaves the enzyme","Adds a phosphate group"],a:0,
+    e:"A competitive inhibitor occupies the active site, blocking substrate. Allosteric regulators bind elsewhere and change the enzyme's shape."},
+   {q:"Allosteric regulation involves a molecule binding:",d:"med",
+    o:["At a site other than the active site, changing enzyme shape","Directly in the active site only","Covalently and irreversibly always","To the substrate, not the enzyme"],a:0,
+    e:"Allosteric regulators bind a separate site, changing the enzyme's conformation to activate or inhibit it (reversible, noncovalent)."},
+   {q:"Feedback inhibition occurs when:",d:"hard",
+    o:["The final product of a pathway inhibits an earlier enzyme in that pathway","The first substrate activates the last enzyme","Temperature shuts down all enzymes","Cofactors are removed"],a:0,
+    e:"In feedback inhibition the pathway's end product inhibits an upstream enzyme, shutting the pathway down when enough product has accumulated."},
+   {q:"Pathways that break down molecules to release energy are:",d:"easy",
+    o:["Catabolic","Anabolic","Photosynthetic","Endergonic"],a:0,
+    e:"Catabolic pathways break molecules down (often releasing energy); anabolic pathways build larger molecules (often using ATP)."},
+   {q:"Energetic coupling allows:",d:"hard",
+    o:["An exergonic reaction to drive an endergonic one","Two endergonic reactions to occur alone","Entropy to decrease overall","Enzymes to be consumed"],a:0,
+    e:"Energy released from an exergonic reaction (e.g., ATP hydrolysis) is used to drive an otherwise nonspontaneous endergonic reaction."},
+   {q:"Raising temperature and reactant concentration generally:",d:"med",
+    o:["Increases reaction rate by increasing collisions","Decreases reaction rate","Has no effect","Always denatures all enzymes"],a:0,
+    e:"More molecules and faster motion mean more collisions in the correct orientation, raising rate — though each enzyme has an optimal temperature beyond which it denatures."}
+  ],
+  short:[
+   {q:"Write the Gibbs free-energy equation and explain what each term tells you about spontaneity.",
+    a:"ΔG = ΔH − TΔS. ΔH is the change in enthalpy (heat content), ΔS is the change in entropy (disorder), and T is temperature in kelvin. If ΔG < 0 the reaction is spontaneous (exergonic); if ΔG > 0 it is nonspontaneous (endergonic); if ΔG = 0 it is at equilibrium."},
+   {q:"Explain how enzymes lower activation energy in three steps of catalysis.",
+    a:"(1) Initiation — substrates bind and are precisely oriented in the active site. (2) Transition-state facilitation — interactions between substrate and active-site R-groups stabilize the transition state, lowering activation energy. (3) Termination — products are released and the unchanged enzyme is reused."},
+   {q:"Distinguish competitive inhibition from allosteric regulation.",
+    a:"A competitive inhibitor binds the active site itself, directly blocking substrate access. An allosteric regulator binds a different site, changing the enzyme's shape, which can either activate or inhibit it. Both are reversible/noncovalent."},
+   {q:"Explain why ATP is a good energy currency and what happens during its hydrolysis.",
+    a:"ATP's three phosphates carry clustered negative charges that repel, storing high potential energy. Hydrolysis of the outermost phosphate bond yields ADP + Pᵢ and releases ≈7.3 kcal/mol — a highly exergonic reaction whose energy is coupled (via phosphorylation) to drive endergonic reactions."},
+   {q:"Describe feedback inhibition and why it is useful to a cell.",
+    a:"Feedback inhibition is when the end product of a metabolic pathway inhibits an enzyme earlier in that pathway. This shuts the pathway down once enough product accumulates, preventing waste of resources and maintaining homeostasis."}
+  ],
+  problems:[
+   {q:"A reaction has ΔH = −20 kcal/mol and TΔS = +5 kcal/mol. Calculate ΔG and state whether it is spontaneous.",
+    a:"ΔG = ΔH − TΔS = (−20) − (+5) = −25 kcal/mol. Because ΔG < 0, the reaction is spontaneous (exergonic)."},
+   {q:"A reaction has ΔH = +10 kcal/mol and TΔS = +3 kcal/mol. Is it spontaneous? Show your work.",
+    a:"ΔG = ΔH − TΔS = (+10) − (+3) = +7 kcal/mol. Since ΔG > 0, the reaction is nonspontaneous (endergonic) and requires energy input."},
+   {q:"An endergonic reaction needs +5 kcal/mol. How could a cell drive it, and roughly how many ATP hydrolyses would supply the energy?",
+    a:"The cell uses energetic coupling — coupling the endergonic reaction to exergonic ATP hydrolysis (≈7.3 kcal/mol each). A single ATP hydrolysis (7.3 kcal/mol) provides more than the 5 kcal/mol required, so one ATP is sufficient."},
+   {q:"You add increasing substrate to a fixed amount of enzyme and the rate rises then plateaus. Explain the plateau and predict what adding more enzyme would do.",
+    a:"The plateau is saturation kinetics: all active sites are occupied and working at maximum, so extra substrate can't increase rate (Vmax). Adding more enzyme provides more active sites, raising Vmax and increasing the reaction rate."},
+   {q:"A poison binds tightly at the active site of an enzyme and blocks the substrate. Name this type of inhibition and one way the cell could overcome a reversible version.",
+    a:"This is competitive inhibition. A reversible competitive inhibitor can be overcome by increasing substrate concentration, which outcompetes the inhibitor for the active site."}
+  ],
+  notes:`
+   <h3>Energy & thermodynamics</h3>
+   <ul>
+    <li><b>Kinetic energy</b> = motion (incl. thermal). <b>Potential energy</b> = stored (chemical energy in bonds). Energy is conserved (1st law) but can transform.</li>
+    <li><b>Enthalpy (H)</b> = heat content. <b>Exothermic</b>: ΔH&lt;0 (releases heat). <b>Endothermic</b>: ΔH&gt;0 (absorbs heat).</li>
+    <li><b>Entropy (S)</b> = disorder. <b>2nd law</b>: total entropy always increases.</li>
+    <li><b>Gibbs free energy</b>: <span class="kbd">ΔG = ΔH − TΔS</span>. ΔG&lt;0 spontaneous/<b>exergonic</b>; ΔG&gt;0 nonspontaneous/<b>endergonic</b>; ΔG=0 equilibrium.</li>
+   </ul>
+   <h3>Coupling, redox & ATP</h3>
+   <ul>
+    <li><b>Energetic coupling</b>: an exergonic reaction drives an endergonic one.</li>
+    <li><b>Redox</b>: <b>Oxidation = loss</b> of e⁻, <b>Reduction = gain</b> (OIL RIG). Carriers: NAD⁺→<b>NADH</b>, FAD→<b>FADH₂</b>.</li>
+    <li><b>ATP</b> = energy currency; clustered negative phosphate charges store energy. Hydrolysis → ADP + Pᵢ, ≈<b>7.3 kcal/mol</b>. <b>Phosphorylation</b> transfers Pᵢ to drive reactions.</li>
+   </ul>
+   <h3>Enzymes</h3>
+   <ul>
+    <li>Protein catalysts; specific; <b>lower activation energy (Eₐ)</b> by stabilizing the <b>transition state</b>; not consumed.</li>
+    <li>Substrate binds the <b>active site</b>; <b>induced fit</b> reshapes the enzyme. Three steps: initiation → transition-state facilitation → termination.</li>
+    <li><b>Saturation kinetics</b>: rate plateaus at Vmax when all active sites are busy.</li>
+    <li>Helpers: <b>cofactors</b> (inorganic ions), <b>coenzymes</b> (organic, e.g., NADH), <b>prosthetic groups</b> (permanently attached).</li>
+    <li>Affected by <b>temperature</b> and <b>pH</b> (each enzyme has optima).</li>
+   </ul>
+   <h3>Regulation & pathways</h3>
+   <ul>
+    <li><b>Competitive inhibition</b> (active site) vs <b>allosteric regulation</b> (other site, changes shape; can activate or inhibit).</li>
+    <li><b>Covalent modification</b> e.g. phosphorylation can activate/inactivate enzymes.</li>
+    <li><b>Metabolic pathways</b>: series of enzyme-catalyzed steps; <b>feedback inhibition</b> = end product inhibits an early enzyme.</li>
+    <li><b>Catabolic</b> = break down (release energy); <b>anabolic</b> = build up (use ATP).</li>
+   </ul>`,
+  vocab:[
+   ["Kinetic energy","Energy of motion (e.g., thermal energy)."],
+   ["Potential energy","Stored energy of position/configuration (e.g., chemical energy)."],
+   ["Enthalpy (H)","Heat content of a system; ΔH<0 exothermic, ΔH>0 endothermic."],
+   ["Entropy (S)","Measure of disorder; total entropy always increases (2nd law)."],
+   ["Gibbs free energy (G)","Energy available to do work; ΔG = ΔH − TΔS."],
+   ["Exergonic","Energy-releasing, spontaneous reaction (ΔG < 0)."],
+   ["Endergonic","Energy-requiring, nonspontaneous reaction (ΔG > 0)."],
+   ["Energetic coupling","Using an exergonic reaction to drive an endergonic one."],
+   ["Redox reaction","Coupled electron transfer: oxidation (loss) + reduction (gain)."],
+   ["NAD⁺ / NADH","Electron carrier; NAD⁺ + 2e⁻ + H⁺ → NADH."],
+   ["FAD / FADH₂","Electron carrier; FAD + 2e⁻ + 2H⁺ → FADH₂."],
+   ["ATP","Adenosine triphosphate, the cell's energy currency."],
+   ["Phosphorylation","Adding a phosphate group, usually changing protein shape."],
+   ["Enzyme","Protein catalyst that lowers activation energy; not consumed."],
+   ["Active site","Region of an enzyme where substrate binds."],
+   ["Induced fit","Enzyme shape change upon substrate binding."],
+   ["Transition state","Unstable high-energy state reactants must reach."],
+   ["Activation energy (Eₐ)","Energy needed to reach the transition state."],
+   ["Cofactor / Coenzyme","Inorganic ion / organic molecule that assists enzymes."],
+   ["Competitive inhibition","Inhibitor competes for the active site."],
+   ["Allosteric regulation","Regulator binds elsewhere, changing enzyme shape."],
+   ["Feedback inhibition","End product inhibits an earlier enzyme in the pathway."],
+   ["Catabolic / Anabolic","Break-down (release energy) / build-up (use energy) pathways."]
+  ]
+ },
+ /* ===================== CHAPTER 9 ===================== */
+ {
+  id:9, title:"Ch 9 · Cellular Respiration",
+  mcq:[
+   {q:"The four stages of cellular respiration in order are:",d:"med",
+    o:["Glycolysis → pyruvate processing → citric acid cycle → electron transport/oxidative phosphorylation","Citric acid cycle → glycolysis → ETC → fermentation","Glycolysis → ETC → citric acid cycle → pyruvate processing","Fermentation → glycolysis → ETC → Calvin cycle"],a:0,
+    e:"Order: glycolysis, pyruvate processing (→acetyl CoA), citric acid cycle, then electron transport + oxidative phosphorylation."},
+   {q:"Glycolysis occurs in the:",d:"easy",
+    o:["Cytosol","Mitochondrial matrix","Inner mitochondrial membrane","Nucleus"],a:0,
+    e:"Glycolysis is a 10-reaction sequence in the cytosol — no oxygen or mitochondria required."},
+   {q:"The net yield of glycolysis per glucose is:",d:"med",
+    o:["2 ATP, 2 NADH, 2 pyruvate","4 ATP, 2 NADH, 2 pyruvate","2 ATP, 2 FADH₂, 1 pyruvate","6 ATP, 2 NADH, 2 CO₂"],a:0,
+    e:"Glycolysis invests 2 ATP, then the payoff phase produces 4 ATP and 2 NADH, for a NET of 2 ATP, 2 NADH, and 2 pyruvate (no CO₂ released yet)."},
+   {q:"ATP made directly by transferring a phosphate from a substrate to ADP is called:",d:"med",
+    o:["Substrate-level phosphorylation","Oxidative phosphorylation","Photophosphorylation","Chemiosmosis"],a:0,
+    e:"Substrate-level phosphorylation occurs in glycolysis and the citric acid cycle. Oxidative phosphorylation uses the proton gradient at the ETC."},
+   {q:"Glycolysis is regulated by feedback inhibition of which enzyme?",d:"hard",
+    o:["Phosphofructokinase","ATP synthase","Pyruvate dehydrogenase","Rubisco"],a:0,
+    e:"High ATP binds a regulatory site on phosphofructokinase (the third enzyme), inhibiting glycolysis when energy is abundant."},
+   {q:"During pyruvate processing, each pyruvate is converted to:",d:"med",
+    o:["Acetyl CoA, releasing CO₂ and producing NADH","Lactate and NAD⁺","Glucose and ATP","Ethanol and CO₂"],a:0,
+    e:"Pyruvate dehydrogenase oxidizes one carbon to CO₂, makes NADH, and attaches the 2-carbon unit to coenzyme A forming acetyl CoA."},
+   {q:"In eukaryotes, the citric acid cycle takes place in the:",d:"easy",
+    o:["Mitochondrial matrix","Cytosol","Thylakoid","Nucleus"],a:0,
+    e:"In eukaryotes the citric acid cycle runs in the mitochondrial matrix; in prokaryotes it occurs in the cytosol."},
+   {q:"Per turn (per acetyl CoA), the citric acid cycle produces:",d:"hard",
+    o:["3 NADH, 1 FADH₂, 1 ATP/GTP, 2 CO₂","1 NADH, 3 FADH₂, 2 ATP, 1 CO₂","2 NADH, 2 FADH₂, 0 ATP, 0 CO₂","10 NADH, 2 FADH₂, 4 ATP, 6 CO₂"],a:0,
+    e:"Each turn: reduces 3 NAD⁺→3 NADH, 1 FAD→1 FADH₂, makes 1 ATP/GTP, releases 2 CO₂. The cycle turns twice per glucose."},
+   {q:"For one glucose, the totals entering the ETC are about:",d:"hard",
+    o:["10 NADH and 2 FADH₂","2 NADH and 2 FADH₂","4 NADH and 4 FADH₂","6 NADH and 6 FADH₂"],a:0,
+    e:"Per glucose: glycolysis 2 NADH, pyruvate processing 2 NADH, citric acid cycle 6 NADH + 2 FADH₂ = 10 NADH and 2 FADH₂ total. Also 6 CO₂ and 4 ATP."},
+   {q:"The molecules of the electron transport chain are located in the:",d:"med",
+    o:["Inner mitochondrial membrane","Mitochondrial matrix","Cytosol","Outer mitochondrial membrane"],a:0,
+    e:"The ETC (complexes I–IV plus mobile carriers) sits in the inner mitochondrial membrane (the plasma membrane in prokaryotes)."},
+   {q:"Which ETC component is a lipid-soluble, non-protein carrier?",d:"hard",
+    o:["Ubiquinone (coenzyme Q)","Cytochrome c","Complex I","ATP synthase"],a:0,
+    e:"Ubiquinone (coenzyme Q, 'Q') is a small lipid-soluble non-protein carrier; cytochrome c is a mobile protein carrier between complexes."},
+   {q:"As electrons pass down the ETC, the released energy is used to:",d:"med",
+    o:["Pump protons (H⁺) across the inner membrane, forming a gradient","Split water","Fix carbon dioxide","Reduce glucose"],a:0,
+    e:"Energy from electron transfer pumps H⁺ into the intermembrane space, building an electrochemical proton gradient (proton-motive force)."},
+   {q:"The final electron acceptor in aerobic respiration is:",d:"easy",
+    o:["Oxygen","Carbon dioxide","NAD⁺","Pyruvate"],a:0,
+    e:"In aerobic respiration O₂ accepts the low-energy electrons (and protons) at the end of the ETC, forming water."},
+   {q:"Chemiosmosis is the process by which:",d:"hard",
+    o:["Protons flow through ATP synthase, driving ATP synthesis","Glucose is split into pyruvate","NADH is made in the matrix","CO₂ is released from pyruvate"],a:0,
+    e:"In chemiosmosis, the proton-motive force drives H⁺ back through ATP synthase, powering phosphorylation of ADP to ATP."},
+   {q:"ATP synthase works because protons flowing through it:",d:"hard",
+    o:["Spin the F₀ rotor, changing the F₁ unit so it phosphorylates ADP","Directly donate phosphate groups","Are oxidized to water","Break down glucose"],a:0,
+    e:"The membrane-embedded F₀ unit is a rotor turned by proton flow; its spinning changes the F₁ 'knob' conformation so it makes ATP from ADP + Pᵢ."},
+   {q:"ATP made using the proton gradient is produced by:",d:"med",
+    o:["Oxidative phosphorylation","Substrate-level phosphorylation","Fermentation","Glycolysis"],a:0,
+    e:"Most ATP in respiration comes from oxidative phosphorylation (ETC + chemiosmosis), not the substrate-level phosphorylation of glycolysis/citric acid cycle."},
+   {q:"The main purpose of fermentation is to:",d:"med",
+    o:["Regenerate NAD⁺ so glycolysis can continue","Produce most of the cell's ATP","Fix carbon dioxide","Pump protons across a membrane"],a:0,
+    e:"Without an electron acceptor, NADH piles up. Fermentation transfers electrons from NADH to pyruvate (or a derivative), regenerating NAD⁺ so glycolysis (and its 2 ATP) can keep going."},
+   {q:"In lactic acid fermentation:",d:"med",
+    o:["Pyruvate accepts electrons from NADH, forming lactate and NAD⁺","Pyruvate becomes ethanol and CO₂","Glucose is fully oxidized to CO₂","O₂ is the final acceptor"],a:0,
+    e:"In muscle cells low on oxygen, pyruvate accepts electrons from NADH directly, producing lactate and regenerating NAD⁺."},
+   {q:"In alcohol fermentation, pyruvate is converted to:",d:"med",
+    o:["Acetaldehyde, then ethanol + CO₂","Lactate","Acetyl CoA","Citrate"],a:0,
+    e:"In yeast, pyruvate → acetaldehyde + CO₂; acetaldehyde then accepts electrons from NADH to form ethanol, regenerating NAD⁺."},
+   {q:"Approximately how much more ATP does aerobic respiration yield than fermentation per glucose?",d:"hard",
+    o:["~29 ATP vs 2 ATP","~4 ATP vs 2 ATP","Equal amounts","~10 ATP vs 8 ATP"],a:0,
+    e:"Cellular respiration yields about 29 ATP per glucose; fermentation yields only 2 ATP (from glycolysis), so respiration is far more efficient."},
+   {q:"A 'facultative anaerobe' is an organism that:",d:"hard",
+    o:["Can switch between aerobic respiration and fermentation depending on O₂","Only ferments","Cannot survive without oxygen","Performs photosynthesis"],a:0,
+    e:"Facultative anaerobes use aerobic respiration when oxygen is available but switch to fermentation when it is not."},
+   {q:"The overall equation for glucose oxidation is:",d:"med",
+    o:["C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy","6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂","C₆H₁₂O₆ → 2 ethanol + 2 CO₂","CO₂ + H₂O + light → sugar + O₂"],a:0,
+    e:"Glucose + oxygen → carbon dioxide + water + energy. (The reverse is photosynthesis.)"},
+   {q:"Which sequence correctly traces carbon's fate from glucose?",d:"hard",
+    o:["Glucose → pyruvate → acetyl CoA → CO₂","Glucose → CO₂ → pyruvate → ATP","Glucose → acetyl CoA → pyruvate → ethanol","Glucose → NADH → CO₂ → O₂"],a:0,
+    e:"Glycolysis: glucose→pyruvate; pyruvate processing: pyruvate→acetyl CoA (losing CO₂); citric acid cycle oxidizes acetyl CoA fully to CO₂."}
+  ],
+  short:[
+   {q:"Name the four stages of cellular respiration and where each occurs in a eukaryotic cell.",
+    a:"(1) Glycolysis — cytosol. (2) Pyruvate processing — mitochondrial matrix. (3) Citric acid cycle — mitochondrial matrix. (4) Electron transport & oxidative phosphorylation — inner mitochondrial membrane."},
+   {q:"Summarize the inputs and outputs of glycolysis.",
+    a:"In: 1 glucose, 2 ATP (invested), 2 NAD⁺, ADP + Pᵢ. Out (net): 2 pyruvate, 2 ATP (net), 2 NADH. It occurs in the cytosol and uses substrate-level phosphorylation."},
+   {q:"Explain the chemiosmotic hypothesis and the role of ATP synthase.",
+    a:"As electrons move down the ETC, energy pumps H⁺ across the inner membrane, creating a proton-motive force. Protons flow back through ATP synthase; the F₀ rotor spins, changing the F₁ unit's shape so it phosphorylates ADP to ATP. This indirect link (gradient drives synthesis) is chemiosmosis = oxidative phosphorylation."},
+   {q:"Why does aerobic respiration yield far more ATP than fermentation?",
+    a:"Aerobic respiration fully oxidizes glucose to CO₂, capturing energy in 10 NADH + 2 FADH₂ that feed the ETC and produce a large proton gradient (O₂ is a strong final acceptor), yielding ~29 ATP. Fermentation only partly oxidizes glucose and relies on glycolysis alone, yielding just 2 ATP."},
+   {q:"Describe what happens during fermentation and why cells do it.",
+    a:"When no electron acceptor is available, the ETC stops and NADH accumulates, leaving no NAD⁺ for glycolysis. Fermentation transfers electrons from NADH to pyruvate (lactic acid) or acetaldehyde (alcohol), regenerating NAD⁺ so glycolysis can keep producing 2 ATP by substrate-level phosphorylation."}
+  ],
+  problems:[
+   {q:"A cell completely oxidizes 3 glucose molecules aerobically. How many CO₂ molecules are released, and from which stages?",
+    a:"6 CO₂ per glucose × 3 = 18 CO₂. Per glucose: 2 CO₂ from pyruvate processing (1 per pyruvate × 2) and 4 CO₂ from the citric acid cycle (2 per turn × 2 turns). Glycolysis releases none."},
+   {q:"For one glucose, tally the NADH and FADH₂ that reach the ETC, listing the source of each.",
+    a:"NADH: 2 from glycolysis + 2 from pyruvate processing + 6 from the citric acid cycle = 10 NADH. FADH₂: 2 from the citric acid cycle. Total = 10 NADH and 2 FADH₂."},
+   {q:"A poison blocks ATP synthase. Predict the effect on the proton gradient and on ATP production.",
+    a:"Protons can no longer flow through ATP synthase, so the gradient builds up and is not relieved; oxidative phosphorylation (ATP production) stops. As the gradient saturates, the ETC backs up and overall respiration slows or halts."},
+   {q:"Muscle cells sprinting run low on O₂. Explain what pathway takes over, what is produced, and why glycolysis can continue.",
+    a:"Lactic acid fermentation takes over. Pyruvate accepts electrons from NADH, forming lactate and regenerating NAD⁺. Because NAD⁺ is restored, glycolysis keeps running and producing 2 ATP per glucose by substrate-level phosphorylation despite the lack of oxygen."},
+   {q:"A facultative anaerobe is moved from an oxygen-rich to an oxygen-free environment. Describe its metabolic switch and the change in ATP yield per glucose.",
+    a:"It switches from aerobic respiration to fermentation. ATP yield drops from about 29 ATP per glucose (aerobic) to just 2 ATP per glucose (fermentation), so it must consume far more glucose to meet the same energy demand."}
+  ],
+  notes:`
+   <h3>Overview</h3>
+   <ul>
+    <li>Cells make <b>ATP</b> by oxidizing <b>glucose</b>: <span class="kbd">C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy</span> (reverse of photosynthesis).</li>
+    <li>Four stages: <b>glycolysis</b> → <b>pyruvate processing</b> → <b>citric acid cycle</b> → <b>electron transport + oxidative phosphorylation</b>.</li>
+   </ul>
+   <h3>Glycolysis (cytosol)</h3>
+   <ul>
+    <li>10 reactions; invests 2 ATP, then payoff. <b>Net: 2 ATP, 2 NADH, 2 pyruvate</b>. Uses <b>substrate-level phosphorylation</b>.</li>
+    <li>Regulated by <b>feedback inhibition of phosphofructokinase</b> (high ATP inhibits).</li>
+   </ul>
+   <h3>Pyruvate processing (matrix)</h3>
+   <ul>
+    <li><b>Pyruvate dehydrogenase</b>: pyruvate → <b>acetyl CoA</b> + CO₂ + NADH. (Per glucose: 2 CO₂, 2 NADH, 2 acetyl CoA.)</li>
+   </ul>
+   <h3>Citric acid cycle (matrix)</h3>
+   <ul>
+    <li>Acetyl CoA + oxaloacetate → citrate … regenerates oxaloacetate. <b>Per turn: 3 NADH, 1 FADH₂, 1 ATP/GTP, 2 CO₂</b>. Turns <b>twice</b> per glucose.</li>
+    <li>Regulated by feedback inhibition (ATP, NADH slow it).</li>
+   </ul>
+   <h3>Per-glucose totals into the ETC</h3>
+   <ul><li><b>10 NADH, 2 FADH₂</b>, plus 6 CO₂ and 4 ATP already made.</li></ul>
+   <h3>Electron transport & oxidative phosphorylation</h3>
+   <ul>
+    <li><b>ETC</b> = complexes I–IV in the inner membrane; mobile carriers <b>ubiquinone (Q)</b> and <b>cytochrome c</b>. <b>O₂</b> is the final acceptor (→ water).</li>
+    <li>Electron energy pumps H⁺ → <b>proton-motive force</b>. <b>Chemiosmosis</b>: H⁺ flow through <b>ATP synthase</b> (F₀ rotor spins F₁ knob) → ATP. This is <b>oxidative phosphorylation</b>.</li>
+   </ul>
+   <h3>Fermentation (no O₂)</h3>
+   <ul>
+    <li>Regenerates <b>NAD⁺</b> so glycolysis continues. <b>Lactic acid</b> (pyruvate→lactate) or <b>alcohol</b> (pyruvate→acetaldehyde + CO₂ → ethanol).</li>
+    <li>Only <b>2 ATP</b>/glucose vs <b>~29 ATP</b> aerobic. <b>Facultative anaerobes</b> switch as needed.</li>
+   </ul>`,
+  vocab:[
+   ["Cellular respiration","Controlled redox oxidation of glucose to make ATP."],
+   ["Glycolysis","10-reaction cytosolic pathway: glucose → 2 pyruvate (net 2 ATP, 2 NADH)."],
+   ["Substrate-level phosphorylation","ATP made by direct phosphate transfer to ADP (glycolysis, citric acid cycle)."],
+   ["Pyruvate processing","Pyruvate → acetyl CoA + CO₂ + NADH via pyruvate dehydrogenase."],
+   ["Acetyl CoA","Two-carbon unit attached to coenzyme A; enters the citric acid cycle."],
+   ["Citric acid cycle","Matrix cycle oxidizing acetyl CoA to CO₂; per turn 3 NADH, 1 FADH₂, 1 ATP."],
+   ["Oxaloacetate","Four-carbon molecule that starts and is regenerated each cycle turn."],
+   ["Electron transport chain (ETC)","Inner-membrane complexes I–IV that pass electrons and pump protons."],
+   ["Ubiquinone (coenzyme Q)","Lipid-soluble non-protein mobile electron carrier."],
+   ["Cytochrome c","Mobile protein that shuttles electrons between complexes."],
+   ["Proton-motive force","Electrochemical H⁺ gradient across the inner membrane."],
+   ["Chemiosmosis","H⁺ flow through ATP synthase that drives ATP synthesis."],
+   ["ATP synthase","Enzyme with F₀ rotor + F₁ knob that makes ATP from ADP + Pᵢ."],
+   ["Oxidative phosphorylation","ATP production powered by the proton gradient (ETC)."],
+   ["Aerobic respiration","Respiration using O₂ as the final electron acceptor."],
+   ["Anaerobic respiration","Respiration using a final acceptor other than O₂."],
+   ["Fermentation","Regenerates NAD⁺ from NADH so glycolysis can continue without O₂."],
+   ["Lactic acid fermentation","Pyruvate → lactate, regenerating NAD⁺ (e.g., muscle)."],
+   ["Alcohol fermentation","Pyruvate → acetaldehyde + CO₂ → ethanol (e.g., yeast)."],
+   ["Facultative anaerobe","Organism that switches between respiration and fermentation."],
+   ["Phosphofructokinase","Glycolytic enzyme inhibited by high ATP (feedback control)."]
+  ]
+ },
+ /* ===================== CHAPTER 10 ===================== */
+ {
+  id:10, title:"Ch 10 · Photosynthesis",
+  mcq:[
+   {q:"Organisms that make their own food using sunlight are:",d:"easy",
+    o:["Autotrophs","Heterotrophs","Decomposers","Parasites"],a:0,
+    e:"Autotrophs ('self-feeders') use photosynthesis to make carbohydrates; heterotrophs ('different-feeders') must obtain sugars from other organisms."},
+   {q:"The overall equation of photosynthesis is essentially:",d:"med",
+    o:["CO₂ + H₂O + light → (CH₂O)ₙ + O₂","C₆H₁₂O₆ + O₂ → CO₂ + H₂O","Glucose → ethanol + CO₂","O₂ + sugar → CO₂ + light"],a:0,
+    e:"Photosynthesis uses CO₂, water, and light to build carbohydrate, releasing O₂ — the reverse of cellular respiration."},
+   {q:"Photosynthesis is best described as the opposite of:",d:"easy",
+    o:["Cellular respiration","Fermentation","Diffusion","Transcription"],a:0,
+    e:"Photosynthesis stores energy in sugar and releases O₂; cellular respiration releases the energy from sugar and consumes O₂ — they are opposites."},
+   {q:"The two linked sets of reactions in photosynthesis are:",d:"med",
+    o:["Light-dependent reactions and the Calvin cycle","Glycolysis and the citric acid cycle","Light reactions and fermentation","ETC and oxidative phosphorylation"],a:0,
+    e:"The light-dependent reactions capture light energy (making ATP + NADPH and O₂); the Calvin cycle uses them to reduce CO₂ to sugar."},
+   {q:"The light-dependent reactions occur in/at the:",d:"med",
+    o:["Thylakoid membranes","Stroma","Mitochondrial matrix","Cytosol"],a:0,
+    e:"Light-dependent reactions happen in the thylakoid membranes (with photosystems); the Calvin cycle happens in the stroma."},
+   {q:"The Calvin cycle takes place in the:",d:"med",
+    o:["Stroma","Thylakoid lumen","Thylakoid membrane","Intermembrane space"],a:0,
+    e:"The Calvin cycle (carbon fixation/sugar synthesis) occurs in the stroma, the fluid surrounding the thylakoids."},
+   {q:"Oxygen released during photosynthesis comes from:",d:"med",
+    o:["The splitting of water","Carbon dioxide","Glucose","NADPH"],a:0,
+    e:"In the light reactions, water is split (photolysis); its oxygen is released as O₂ gas and its electrons replace those lost by the photosystem."},
+   {q:"The electron carrier reduced in the light reactions is:",d:"med",
+    o:["NADP⁺ → NADPH","NAD⁺ → NADH","FAD → FADH₂","ADP → ATP"],a:0,
+    e:"High-energy electrons are transferred to NADP⁺, forming NADPH, which (with ATP) powers the Calvin cycle."},
+   {q:"Pigments such as chlorophyll a and b primarily function to:",d:"med",
+    o:["Absorb light energy","Fix carbon dioxide","Split ATP","Store oxygen"],a:0,
+    e:"Photosynthetic pigments (chlorophylls, carotenoids) absorb light of particular wavelengths, exciting electrons that begin the light reactions."},
+   {q:"Which colors of visible light does chlorophyll absorb most strongly?",d:"hard",
+    o:["Blue and red (reflecting green)","Green only","Yellow and orange","All colors equally"],a:0,
+    e:"Chlorophyll absorbs mostly blue and red wavelengths and reflects/transmits green, which is why leaves look green."},
+   {q:"The Calvin cycle uses which products of the light reactions?",d:"med",
+    o:["ATP and NADPH","O₂ and CO₂","Glucose and water","FADH₂ and GTP"],a:0,
+    e:"The Calvin cycle consumes ATP (energy) and NADPH (reducing power) made by the light reactions to reduce CO₂ to sugar."},
+   {q:"Carbon fixation in the Calvin cycle is catalyzed by:",d:"hard",
+    o:["Rubisco","ATP synthase","Pyruvate dehydrogenase","DNA polymerase"],a:0,
+    e:"Rubisco attaches CO₂ to the 5-carbon RuBP (carbon fixation), the first major step of the Calvin cycle."},
+   {q:"In carbon fixation, CO₂ is attached to which molecule?",d:"hard",
+    o:["RuBP (ribulose bisphosphate)","Glucose","Pyruvate","Acetyl CoA"],a:0,
+    e:"Rubisco joins CO₂ to RuBP, forming an unstable 6-carbon intermediate that splits into two 3-PGA molecules."},
+   {q:"A chloroplast is bounded by how many membranes, with photosynthetic sacs called:",d:"med",
+    o:["Two membranes; thylakoids","One membrane; cristae","Three membranes; cisternae","No membrane; grana"],a:0,
+    e:"Chloroplasts have two outer membranes enclosing the stroma, within which thylakoid sacs (stacked into grana) carry out the light reactions."},
+   {q:"Producing ATP using light energy and a proton gradient in the thylakoid is called:",d:"hard",
+    o:["Photophosphorylation","Oxidative phosphorylation","Substrate-level phosphorylation","Fermentation"],a:0,
+    e:"In the light reactions, light drives electron transport that pumps H⁺ into the thylakoid lumen; the gradient powers ATP synthase — photophosphorylation."},
+   {q:"Which statement about autotrophs and heterotrophs is correct?",d:"easy",
+    o:["Autotrophs make their own sugars; heterotrophs obtain sugars from others","Both must eat other organisms","Heterotrophs perform photosynthesis","Autotrophs cannot use sunlight"],a:0,
+    e:"Autotrophs ('self-feeders') manufacture carbohydrates; heterotrophs ('different-feeders') consume them from other organisms."},
+   {q:"In the light reactions, electrons lost by the photosystem are replaced by electrons from:",d:"hard",
+    o:["Water","CO₂","Glucose","O₂"],a:0,
+    e:"Splitting water provides replacement electrons for the photosystem (and releases O₂ and H⁺)."},
+   {q:"The product of the Calvin cycle that is used to build glucose is:",d:"hard",
+    o:["G3P (glyceraldehyde-3-phosphate)","Pyruvate","Acetyl CoA","Lactate"],a:0,
+    e:"The Calvin cycle reduces 3-PGA to G3P (a 3-carbon sugar); G3P molecules are used to make glucose and other carbohydrates, and to regenerate RuBP."},
+   {q:"Which set correctly pairs location with process?",d:"hard",
+    o:["Thylakoid = light reactions; stroma = Calvin cycle","Stroma = light reactions; thylakoid = Calvin cycle","Matrix = light reactions; cytosol = Calvin cycle","Grana = Calvin cycle; stroma = light reactions"],a:0,
+    e:"Light reactions occur in the thylakoid membranes; the Calvin cycle occurs in the stroma."},
+   {q:"Why is photosynthesis essential to most life on Earth?",d:"med",
+    o:["It converts light energy into chemical energy in sugars and releases O₂","It directly produces ATP for animals","It removes all CO₂ permanently","It breaks down glucose for energy"],a:0,
+    e:"Photosynthesis captures light energy as chemical energy in carbohydrates (food for autotrophs and, indirectly, heterotrophs) and releases the O₂ that aerobic organisms breathe."}
+  ],
+  short:[
+   {q:"Write the overall equation of photosynthesis and explain how it relates to cellular respiration.",
+    a:"CO₂ + H₂O + light energy → (CH₂O)ₙ + O₂. It is essentially the reverse of cellular respiration: photosynthesis uses light to build sugar and release O₂, while respiration breaks sugar down using O₂ to release energy and produce CO₂ + H₂O."},
+   {q:"Name the two stages of photosynthesis, where each occurs, and the main products of each.",
+    a:"(1) Light-dependent reactions — in the thylakoid membranes; split water to release O₂, make ATP, and reduce NADP⁺ to NADPH. (2) Calvin cycle — in the stroma; uses ATP and NADPH to fix and reduce CO₂ into sugar (G3P)."},
+   {q:"Explain the role of water and of NADP⁺ in the light reactions.",
+    a:"Water is split (photolysis) to supply replacement electrons to the photosystem and protons for the gradient, releasing O₂ as a by-product. NADP⁺ is the final electron acceptor of the light reactions, becoming NADPH, which carries electrons to the Calvin cycle."},
+   {q:"Describe how the products of the light reactions are used by the Calvin cycle.",
+    a:"The Calvin cycle uses ATP (energy) and NADPH (reducing power) from the light reactions. Rubisco fixes CO₂ onto RuBP; the resulting 3-PGA is reduced using ATP and NADPH to G3P, some of which forms sugar while the rest regenerates RuBP."},
+   {q:"Why do leaves appear green?",
+    a:"Chlorophyll absorbs blue and red wavelengths most strongly and reflects/transmits green light. The reflected green wavelengths are what reach our eyes, so leaves look green."}
+  ],
+  problems:[
+   {q:"Compare the inputs and outputs of photosynthesis and cellular respiration.",
+    a:"Photosynthesis — inputs: CO₂, H₂O, light; outputs: sugar (CH₂O)ₙ, O₂. Cellular respiration — inputs: glucose, O₂; outputs: CO₂, H₂O, ATP. They are opposites: the products of one are the reactants of the other."},
+   {q:"A plant is placed in the dark but given plenty of CO₂. Predict whether the Calvin cycle can run for long, and explain.",
+    a:"Not for long. The Calvin cycle depends on ATP and NADPH made by the light reactions. In the dark, the light reactions stop, ATP and NADPH are quickly used up, and the Calvin cycle halts despite abundant CO₂."},
+   {q:"If a drug blocks the splitting of water in the thylakoid, predict two downstream effects.",
+    a:"(1) No O₂ is released, since O₂ comes from water. (2) The photosystem loses its source of replacement electrons, so electron transport stalls — ATP and NADPH production drop, and the Calvin cycle slows or stops."},
+   {q:"Radioactively labeled CO₂ (¹⁴CO₂) is supplied to a photosynthesizing plant. Trace where the labeled carbon first appears and where it ends up.",
+    a:"The labeled carbon is first fixed by rubisco onto RuBP in the stroma, appearing in 3-PGA, then in G3P after reduction. From G3P it ends up in glucose and other carbohydrates (and some recycles to regenerate RuBP)."}
+  ],
+  notes:`
+   <h3>Overview</h3>
+   <ul>
+    <li><b>Autotrophs</b> ('self-feeders') make carbohydrates from sunlight; <b>heterotrophs</b> obtain sugars from others.</li>
+    <li><span class="kbd">CO₂ + H₂O + light → (CH₂O)ₙ + O₂</span> — the <b>opposite of cellular respiration</b>.</li>
+   </ul>
+   <h3>Two linked stages</h3>
+   <ul>
+    <li><b>Light-dependent reactions</b> (in <b>thylakoid</b> membranes): pigments (chlorophyll a/b, carotenoids) absorb light → excite electrons; <b>water is split</b> → releases <b>O₂</b> and replacement electrons; build a proton gradient → <b>ATP</b> (photophosphorylation); reduce <b>NADP⁺ → NADPH</b>.</li>
+    <li><b>Calvin cycle</b> (in the <b>stroma</b>): uses <b>ATP + NADPH</b> to reduce CO₂ to sugar. <b>Rubisco</b> fixes CO₂ onto <b>RuBP</b> → 3-PGA → reduced to <b>G3P</b> → glucose (and regenerate RuBP).</li>
+   </ul>
+   <h3>Chloroplast structure</h3>
+   <ul>
+    <li>Two membranes; interior filled with <b>thylakoids</b> (stacked into <b>grana</b>); fluid = <b>stroma</b>.</li>
+    <li>Pigments absorb mostly <b>blue and red</b> light, reflecting green (why leaves look green).</li>
+   </ul>
+   <h3>Key links</h3>
+   <ul>
+    <li>Light reactions <i>supply</i> ATP + NADPH and O₂; Calvin cycle <i>consumes</i> ATP + NADPH to make sugar — so the Calvin cycle stops in the dark.</li>
+   </ul>`,
+  vocab:[
+   ["Photosynthesis","Using sunlight to build carbohydrates from CO₂ and H₂O, releasing O₂."],
+   ["Autotroph","'Self-feeder' that makes its own food (e.g., plants)."],
+   ["Heterotroph","'Different-feeder' that obtains sugars from other organisms."],
+   ["Light-dependent reactions","Thylakoid reactions that split water, make ATP, and reduce NADP⁺."],
+   ["Calvin cycle","Stroma reactions that fix and reduce CO₂ to sugar using ATP + NADPH."],
+   ["Thylakoid","Flattened membrane sac where the light reactions occur."],
+   ["Grana","Stacks of thylakoids."],
+   ["Stroma","Fluid surrounding the thylakoids; site of the Calvin cycle."],
+   ["Chlorophyll","Green pigment that absorbs blue and red light to drive photosynthesis."],
+   ["NADP⁺ / NADPH","Electron carrier of photosynthesis; NADPH delivers electrons to the Calvin cycle."],
+   ["Photophosphorylation","ATP synthesis driven by a light-generated proton gradient."],
+   ["Rubisco","Enzyme that fixes CO₂ onto RuBP in the Calvin cycle."],
+   ["RuBP","Five-carbon molecule that accepts CO₂ during carbon fixation."],
+   ["Carbon fixation","Attaching CO₂ to an organic molecule (RuBP) — first step of the Calvin cycle."],
+   ["G3P","Three-carbon sugar product of the Calvin cycle used to build glucose."],
+   ["Photolysis (splitting of water)","Light-driven splitting of H₂O that releases O₂, electrons, and H⁺."]
+  ]
+ }
+ ]
+};
+/* ============================ APP LOGIC ============================ */
+let state = { chap:0, mode:'mcq', count:12, idx:0, score:0, answered:0, order:[], _lastKey:'' };
+
+const $ = s => document.querySelector(s);
+const content = $('#content');
+
+let totalMC=0, totalSA=0, totalP=0;
+DATA.chapters.forEach(c=>{totalMC+=c.mcq.length;totalSA+=c.short.length;totalP+=c.problems.length;});
+$('#bankcount').textContent = `${totalMC} MCQ · ${totalSA} short-answer · ${totalP} problems (reshuffles infinitely)`;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const tabsEl = $('#chapterTabs');
+DATA.chapters.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='tab'+(i===0?' active':'');b.textContent=c.title;
+  b.onclick=()=>{state.chap=i;[...tabsEl.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');resetAndRender();};
+  tabsEl.appendChild(b);
+});
+
+const MODES=[['mcq','Multiple Choice'],['short','Short Answer'],['problems','Problems'],['notes','Study Notes'],['vocab','Key Vocab']];
+const modeBar=$('#modeBar');
+MODES.forEach(([m,label])=>{
+  const b=document.createElement('button');b.className='mode'+(m==='mcq'?' active':'');b.textContent=label;b.dataset.m=m;
+  b.onclick=()=>{state.mode=m;[...modeBar.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');resetAndRender();};
+  modeBar.appendChild(b);
+});
+
+function resetAndRender(){ state.order=[]; state._lastKey=''; render(); }
+
+function buildPool(){
+  const ch=DATA.chapters[state.chap];
+  const src = state.mode==='mcq'?ch.mcq:(state.mode==='short'?ch.short:ch.problems);
+  let order=shuffle(src.map((_,i)=>i));
+  if(state.mode==='mcq' && state.count>0) order=order.slice(0,Math.min(state.count,order.length));
+  state.order=order; state.score=0; state.answered=0;
+  state._lastKey=state.mode+state.chap;
+}
+
+function render(){
+  const ch=DATA.chapters[state.chap];
+  if(state.mode==='notes'){ renderNotes(ch); return; }
+  if(state.mode==='vocab'){ renderVocab(ch); return; }
+  const key=state.mode+state.chap;
+  if(state._lastKey!==key || !state.order.length) buildPool();
+  if(state.mode==='mcq'){ renderMCQ(ch); return; }
+  renderWritten(ch);
+}
+
+function renderMCQ(ch){
+  content.innerHTML='';
+  const ctrl=document.createElement('div');ctrl.className='row';ctrl.style.margin='4px 0 8px';
+  ctrl.innerHTML=`<span class="tiny">Questions per quiz:</span>`;
+  const inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=ch.mcq.length;inp.value=Math.min(state.count,ch.mcq.length);inp.className='count-input';
+  inp.onchange=()=>{state.count=Math.max(1,Math.min(ch.mcq.length,parseInt(inp.value)||12));buildPool();render();window.scrollTo(0,0);};
+  const regen=document.createElement('button');regen.className='btn ghost';regen.textContent='🔄 New quiz (reshuffle)';
+  regen.onclick=()=>{buildPool();render();window.scrollTo(0,0);};
+  ctrl.appendChild(inp);ctrl.appendChild(regen);
+  const tip=document.createElement('span');tip.className='tiny';tip.textContent=`Bank: ${ch.mcq.length} unique · options reshuffle every time`;
+  ctrl.appendChild(tip);
+  content.appendChild(ctrl);
+
+  const prog=document.createElement('div');prog.className='progress';prog.innerHTML=`<i></i>`;
+  content.appendChild(prog);
+
+  state.order.forEach((qi,pos)=>{
+    const q=ch.mcq[qi];
+    const card=document.createElement('div');card.className='card';
+    const opts=shuffle(q.o.map((t,i)=>({t,correct:i===q.a})));
+    card.innerHTML=`<div class="qmeta"><span>Question ${pos+1} of ${state.order.length}</span><span class="pill ${q.d}">${q.d.toUpperCase()}</span></div>
+      <div class="qtext">${q.q}</div>`;
+    const optWrap=document.createElement('div');
+    opts.forEach((op,i)=>{
+      const btn=document.createElement('button');btn.className='opt';
+      btn.innerHTML=`<span class="lab">${'ABCD'[i]}</span>${op.t}`;
+      btn.onclick=()=>{
+        if(card.dataset.done)return;card.dataset.done='1';
+        [...optWrap.children].forEach((c,ci)=>{
+          c.classList.add('dim');
+          if(opts[ci].correct){c.classList.add('correct');c.classList.remove('dim');}
+        });
+        if(op.correct){state.score++;}
+        else{btn.classList.add('wrong');btn.classList.remove('dim');}
+        state.answered++;
+        card.querySelector('.explain').classList.add('show');
+        updateScore();
+        prog.querySelector('i').style.width=`${(state.answered/state.order.length)*100}%`;
+      };
+      optWrap.appendChild(btn);
+    });
+    card.appendChild(optWrap);
+    const ex=document.createElement('div');ex.className='explain';ex.innerHTML=`<b>✔ Correct:</b> ${q.o[q.a]}<br><span style="color:#9fb0c3">${q.e}</span>`;
+    card.appendChild(ex);
+    content.appendChild(card);
+  });
+
+  const sb=document.createElement('div');sb.className='scorebar';
+  sb.innerHTML=`<div class="scorebox"><span>Score</span> <b id="scoreNum">0/0</b>
+    <span class="tiny" id="scorePct"></span><span class="spacer"></span>
+    <button class="btn ghost" id="regen2">🔄 New quiz</button></div>`;
+  content.appendChild(sb);
+  $('#regen2').onclick=()=>{buildPool();render();window.scrollTo(0,0);};
+  updateScore();
+}
+function updateScore(){
+  const n=$('#scoreNum');if(!n)return;
+  n.textContent=`${state.score}/${state.answered}`;
+  const p=$('#scorePct');
+  if(state.answered>0){const pct=Math.round(state.score/state.answered*100);p.textContent=`(${pct}%)`;p.style.color=pct>=80?'#4cc9a4':pct>=60?'#ffb454':'#ff6b6b';}
+  else p.textContent='';
+}
+
+function renderWritten(ch){
+  const src= state.mode==='short'?ch.short:ch.problems;
+  const label= state.mode==='short'?'Short-Answer':'Problem';
+  content.innerHTML='';
+  const ctrl=document.createElement('div');ctrl.className='row';ctrl.style.margin='4px 0 8px';
+  ctrl.innerHTML=`<span class="tiny">${src.length} ${label.toLowerCase()} questions · write your answer, then reveal the model answer to self-grade.</span>`;
+  const regen=document.createElement('button');regen.className='btn ghost';regen.textContent='🔄 Shuffle order';
+  regen.onclick=()=>{buildPool();render();window.scrollTo(0,0);};
+  ctrl.appendChild(regen);
+  content.appendChild(ctrl);
+  state.order.forEach((qi,pos)=>{
+    const q=src[qi];
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML=`<div class="qmeta"><span>${label} ${pos+1} of ${state.order.length}</span><span class="pill med">${state.mode==='problems'?'APPLY':'EXPLAIN'}</span></div>
+      <div class="qtext">${q.q}</div>`;
+    const ta=document.createElement('textarea');ta.placeholder='Type your answer here…';card.appendChild(ta);
+    const btn=document.createElement('button');btn.className='btn reveal';btn.textContent='Reveal model answer';
+    const model=document.createElement('div');model.className='model';model.innerHTML=`<b>Model answer:</b><br>${q.a}`;
+    btn.onclick=()=>{model.classList.toggle('show');btn.textContent=model.classList.contains('show')?'Hide model answer':'Reveal model answer';};
+    card.appendChild(btn);card.appendChild(model);
+    content.appendChild(card);
+  });
+}
+
+function renderNotes(ch){
+  content.innerHTML=`<div class="card notes"><div class="qmeta"><span>Study Notes — ${ch.title}</span><span class="pill">REVIEW</span></div>${ch.notes}</div>`;
+}
+
+let vstate={shuf:null,hidden:true};
+function renderVocab(ch){
+  content.innerHTML='';
+  const ctrl=document.createElement('div');ctrl.className='row';ctrl.style.margin='4px 0 10px';
+  ctrl.innerHTML=`<span class="tiny">${ch.vocab.length} key terms · click a card to reveal/hide its definition.</span>`;
+  const hideAll=document.createElement('button');hideAll.className='btn ghost';hideAll.textContent='👁 Toggle all';
+  hideAll.onclick=()=>{vstate.hidden=!vstate.hidden;document.querySelectorAll('.vdef').forEach(d=>d.classList.toggle('hidden',vstate.hidden));};
+  const shuf=document.createElement('button');shuf.className='btn ghost';shuf.textContent='🔀 Shuffle';
+  shuf.onclick=()=>{vstate.shuf=shuffle(ch.vocab);renderVocabList(vstate.shuf);};
+  ctrl.appendChild(shuf);ctrl.appendChild(hideAll);
+  content.appendChild(ctrl);
+  const listWrap=document.createElement('div');listWrap.id='vlist';content.appendChild(listWrap);
+  vstate.shuf=null;vstate.hidden=true;
+  renderVocabList(ch.vocab);
+}
+function renderVocabList(list){
+  const w=$('#vlist');w.innerHTML='';
+  list.forEach(([term,def])=>{
+    const row=document.createElement('div');row.className='vocabrow';
+    row.innerHTML=`<div class="vterm">${term}</div><div class="vdef hidden">${def}</div>`;
+    row.onclick=()=>row.querySelector('.vdef').classList.toggle('hidden');
+    w.appendChild(row);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
